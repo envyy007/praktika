@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_ok() && $u) {
     if ($do === 'unfav') {
         ex('DELETE FROM favorites WHERE user_id = :u AND recipe_id = :r', [':u' => (int)$u['id'], ':r' => $id]);
         flash('ok', 'Убрано из избранного.');
-    } else {
+    } elseif ($do === 'fav') { // добавляем в избранное только по явному действию
         ex('INSERT INTO favorites (user_id,recipe_id,created_at) VALUES (:u,:r,NOW()) ON DUPLICATE KEY UPDATE created_at = created_at',
            [':u' => (int)$u['id'], ':r' => $id]);
         flash('ok', 'Добавлено в избранное.');
