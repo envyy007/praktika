@@ -244,3 +244,23 @@ caption{text-align:left;padding:12px 14px;font-weight:600;color:var(--ink2)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.js .reveal{opacity:1;transform:none}}
 @media print{.top,.foot,.btn,.like-btn,.filters,.chips{display:none!important}body{background:#fff}.panel{border:none;padding:0}}
+
+/* ---- Рецепт дня на главной ---- */
+.day-recipe{display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center}
+.day-glyph{aspect-ratio:1;border-radius:var(--r);display:grid;place-items:center;background:var(--tint);color:var(--ink)}
+.day-glyph svg{width:88px;height:88px;opacity:.85}
+.day-body h2{margin:4px 0 8px}
+@media(max-width:640px){.day-recipe{grid-template-columns:1fr}.day-glyph{max-width:160px}}
+
+/* ---- Карточки совпадения в подборе по продуктам ---- */
+.card-media{position:relative}
+.match-badge{position:absolute;top:10px;right:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;color:var(--ink2)}
+.match-badge.ok{background:var(--olive-soft);border-color:var(--olive);color:var(--olive)}
+.match-bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 6px}
+.match-fill{display:block;height:100%;background:var(--olive);border-radius:999px}
+.match-info{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.match-info.ok{color:var(--olive);font-weight:600}
+.miss-chips{margin:0 0 10px}
+
+/* ---- Недоступная кнопка (запись на занятие без мест) ---- */
+.btn.disabled{opacity:.45;pointer-events:none;cursor:default}
