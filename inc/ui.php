@@ -152,6 +152,51 @@ function liked_ids(): array
     return array_map('intval', array_column(q('SELECT recipe_id FROM recipe_likes WHERE user_id = :u', [':u' => (int)$u['id']]), 'recipe_id'));
 }
 
+/**
+ * Сопоставление опубликованных рецептов с набором имеющихся продуктов.
+ * Базовые продукты (kind = pantry) не учитываются — они считаются всегда доступными.
+ * Для каждого рецепта возвращаются: данные, число нужных/имеющихся ингредиентов,
+ * список недостающих и процент совпадения. Рецепты без единого совпадения отбрасываются.
+ * Используется страницей random.php и JSON-эндпоинтом api.php?action=pantry.
+ */
+function pantry_matches(array $have): array
+{
+    $haveSet = array_flip(array_map('intval', $have));
+    // Один запрос вместо десятков: все необязательные=false ингредиенты опубликованных рецептов
+    $rows = q('SELECT r.id, r.title, r.category, r.minutes, r.difficulty, r.rating_avg, r.rating_count, r.likes_count,
+                      i.id AS ing_id, i.name AS ing_name
+               FROM recipes r
+               JOIN recipe_ingredients ri ON ri.recipe_id = r.id AND ri.is_optional = 0
+               JOIN ingredients i ON i.id = ri.ingredient_id AND i.kind <> "pantry"
+               WHERE r.status = "published"');
+    $byRecipe = [];
+    foreach ($rows as $row) {
+        $id = (int)$row['id'];
+        if (!isset($byRecipe[$id])) {
+            $byRecipe[$id] = [
+                'r' => ['id' => $id, 'title' => $row['title'], 'category' => $row['category'],
+                        'minutes' => (int)$row['minutes'], 'difficulty' => $row['difficulty'],
+                        'rating_avg' => (float)$row['rating_avg'], 'rating_count' => (int)$row['rating_count'],
+                        'likes_count' => (int)$row['likes_count']],
+                'need' => 0, 'have' => 0, 'miss' => [],
+            ];
+        }
+        $byRecipe[$id]['need']++;
+        if (isset($haveSet[(int)$row['ing_id']])) {
+            $byRecipe[$id]['have']++;
+        } else {
+            $byRecipe[$id]['miss'][] = ['id' => (int)$row['ing_id'], 'name' => $row['ing_name']];
+        }
+    }
+    $out = [];
+    foreach ($byRecipe as $m) {
+        if ($m['have'] < 1) continue; // хотя бы один продукт должен совпадать
+        $m['pct'] = (int)round($m['have'] / max(1, $m['need']) * 100);
+        $out[] = $m;
+    }
+    return $out;
+}
+
 function track_visit(): void
 {
     $path = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
