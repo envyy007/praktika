@@ -58,6 +58,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ex('UPDATE orders SET status = "paid", paid_at = NOW() WHERE id = :id', [':id' => $id]);
         $o = q1('SELECT * FROM orders WHERE id = :id', [':id' => $id]);
         if ($o) notify((int)$o['user_id'], 'Оплата подтверждена по счёту №' . $id . '.', 'account.php?tab=orders');
+        if ($o && $o['kind'] === 'lesson') {
+            ex('UPDATE lesson_requests SET status = "confirmed", replied_at = NOW() WHERE id = :i AND status = "new"', [':i' => (int)$o['item_id']]);
+        }
         audit('order.paid', '#' . $id); flash('ok', 'Оплата отмечена.');
     }
     if ($do === 'order_cancel') {
