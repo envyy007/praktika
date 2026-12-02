@@ -11,7 +11,13 @@
       body.set('csrf', cfg.csrf);
       return fetch(url, { method: 'POST', body: body, credentials: 'same-origin' }).then(function (r) { return r.json(); });
     }
-    var qs = new URLSearchParams(data || {}).toString();
+        var parts = [];
+    Object.keys(data || {}).forEach(function (k) {
+      var v = data[k];
+      if (Array.isArray(v)) { v.forEach(function (x) { parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(x)); }); }
+      else { parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(v)); }
+    });
+    var qs = parts.join('&');
     return fetch(url + (qs ? '&' + qs : ''), { credentials: 'same-origin' }).then(function (r) { return r.json(); });
   }
 
@@ -152,19 +158,40 @@
     });
   }
 
-  /* ---- подбор ингредиентов ---- */
+    /* ---- подбор ингредиентов + живой счётчик ---- */
   function initPantry() {
     var wrap = document.getElementById('pantry');
     if (!wrap) return;
     var counter = document.getElementById('pantry-count');
     var search = document.getElementById('pantry-search');
+    var submitText = document.getElementById('pantry-submit-text');
+    var live = document.getElementById('pantry-live');
+    var maxSel = document.getElementById('pantry-max');
+    var lastCounts = null, timer = null;
+
+    function pluralJs(n, f) { n = Math.abs(n) % 100; var d = n % 10; if (n > 10 && n < 20) return f[2]; if (d > 1 && d < 5) return f[1]; if (d === 1) return f[0]; return f[2]; }
+    function selected() { return Array.prototype.map.call(wrap.querySelectorAll('input:checked'), function (b) { return b.value; }); }
+    function applyCounts() {
+      if (!lastCounts) return;
+      var max = maxSel ? +maxSel.value : 2;
+      var n = max === 0 ? lastCounts.exact : max === 1 ? lastCounts.upto1 : max === 3 ? lastCounts.upto3 : lastCounts.upto2;
+      if (submitText) submitText.textContent = n > 0 ? 'Показать ' + n + ' ' + pluralJs(n, ['рецепт','рецепта','рецептов']) : 'Подобрать блюдо';
+      if (live) live.textContent = 'Полностью из ваших продуктов: ' + lastCounts.exact + ' · не хватает 1–2: ' + (lastCounts.upto2 - lastCounts.exact);
+    }
+    function refresh() {
+      var ids = selected();
+      if (!ids.length) { lastCounts = null; if (submitText) submitText.textContent = 'Подобрать блюдо'; if (live) live.textContent = ''; return; }
+      api('pantry', { 'have[]': ids }).then(function (res) { if (res.ok) { lastCounts = res; applyCounts(); } }).catch(function () {});
+    }
     function update() {
       var n = wrap.querySelectorAll('input:checked').length;
       if (counter) counter.textContent = n;
       var btn = document.getElementById('pantry-submit');
       if (btn) btn.disabled = n === 0;
+      clearTimeout(timer); timer = setTimeout(refresh, 350);
     }
     wrap.addEventListener('change', update);
+    if (maxSel) maxSel.addEventListener('change', applyCounts);
     update();
     if (search) {
       search.addEventListener('input', function () {
