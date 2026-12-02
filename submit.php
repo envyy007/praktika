@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif (isset($parts[1])) { $unit = trim($parts[1]); }
             $ing = q1('SELECT id FROM ingredients WHERE name = :n', [':n' => $name]);
             if (!$ing) {
-                ex('INSERT INTO ingredients (name,kind,unit) VALUES (:n,"basic",:u)', [':n' => mb_substr($name, 0, 80), ':u' => $unit ?: 'г']);
+                ex('INSERT INTO ingredients (name,kind,unit) VALUES (:n,"spice",:u)', [':n' => mb_substr($name, 0, 80), ':u' => $unit ?: 'г']);
                 $iid = last_id();
             } else { $iid = (int)$ing['id']; }
             ex('INSERT INTO recipe_ingredients (recipe_id,ingredient_id,qty,unit,is_optional,sort) VALUES (:r,:i,:q,:u,0,:s)',
