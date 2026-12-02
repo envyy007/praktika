@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schedule week="49" updated="2026-12-02">
+  <lesson id="s1" topic="Синнабоны: тесто и глазурь" chef="Ирина Ковалёва" day="чт" day_index="4" date="2026-12-03" time="18:00" duration="90" seats="12" price="0"/>
+  <lesson id="s2" topic="Стейк: прожарка и отдых мяса" chef="Марк Соловьёв" day="пт" day_index="5" date="2026-12-04" time="19:00" duration="75" seats="10" price="1200"/>
+  <lesson id="s3" topic="Ужин из пяти ингредиентов" chef="Алия Насырова" day="сб" day_index="6" date="2026-12-05" time="18:30" duration="60" seats="20" price="0"/>
+  <lesson id="s4" topic="Хачапури по-аджарски: тесто и начинка" chef="Давид Гелашвили" day="вс" day_index="7" date="2026-12-06" time="18:00" duration="100" seats="12" price="1300"/>
+  <lesson id="s5" topic="Чизкейк без трещин" chef="Ирина Ковалёва" day="пн" day_index="1" date="2026-12-07" time="17:00" duration="120" seats="10" price="1500"/>
+  <lesson id="s6" topic="Лёгкие десерты без сахара" chef="Ольга Мельник" day="вт" day_index="2" date="2026-12-08" time="12:00" duration="75" seats="18" price="0"/>
+  <lesson id="s7" topic="Паста: четыре соуса на одной базе" chef="Марк Соловьёв" day="ср" day_index="3" date="2026-12-09" time="19:00" duration="90" seats="15" price="1200"/>
+  <lesson id="s8" topic="Заготовки на неделю" chef="Алия Насырова" day="пт" day_index="5" date="2026-12-11" time="11:00" duration="90" seats="25" price="0"/>
+  <lesson id="s9" topic="Хинкали: лепка и бульон внутри" chef="Давид Гелашвили" day="сб" day_index="6" date="2026-12-12" time="17:00" duration="110" seats="10" price="1400"/>
+  <lesson id="s10" topic="Песочное тесто и тарты" chef="Ирина Ковалёва" day="вс" day_index="7" date="2026-12-13" time="18:00" duration="100" seats="12" price="1500"/>
+  <lesson id="s11" topic="Боулы и заправки: конструктор салатов" chef="Ольга Мельник" day="пн" day_index="1" date="2026-12-14" time="19:00" duration="80" seats="16" price="900"/>
+  <lesson id="s12" topic="Рыба: запекание и соусы" chef="Марк Соловьёв" day="вт" day_index="2" date="2026-12-15" time="19:30" duration="80" seats="12" price="1200"/>
+  <lesson id="s13" topic="Соусы к мясу: пять базовых" chef="Марк Соловьёв" day="ср" day_index="3" date="2026-12-16" time="19:00" duration="90" seats="12" price="1100"/>
+</schedule>
