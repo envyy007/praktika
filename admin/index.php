@@ -105,8 +105,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($do === 'save_slot') {
         $sid2 = (int)($_POST['id'] ?? 0);
-        $chef = (int)$_POST['chef_id']; $topic = trim((string)$_POST['topic']);
-        $starts = str_replace('T', ' ', (string)$_POST['starts_at']) . ':00';
+        $chef = (int)($_POST['chef_id'] ?? 0); $topic = trim((string)($_POST['topic'] ?? ''));
+        $ts = strtotime(str_replace('T', ' ', (string)($_POST['starts_at'] ?? '')));
+        if ($topic === '' || $chef <= 0 || $ts === false) {
+            flash('bad', 'Заполните тему, повара и корректную дату начала.');
+            redirect('admin/index.php?s=lessons');
+        }
+        $starts = date('Y-m-d H:i:00', $ts);
         $dur = max(15, (int)$_POST['duration']); $seats = max(1, (int)$_POST['seats']); $price = max(0, (int)$_POST['price']);
         $st2 = isset($_POST['open']) ? 'open' : 'closed';
         if ($sid2) ex('UPDATE slots SET chef_id=:c, topic=:t, starts_at=:s, duration=:d, seats=:se, price=:p, status=:st WHERE id=:id',
