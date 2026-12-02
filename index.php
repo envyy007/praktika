@@ -10,6 +10,18 @@ $slots = q('SELECT s.*, c.name AS chef_name FROM slots s JOIN chefs c ON c.id = 
 $courses = q('SELECT * FROM courses WHERE published = 1 ORDER BY price ASC LIMIT :l', [':l' => 3]);
 $liked = liked_ids();
 $total = (int)scalar('SELECT COUNT(*) FROM recipes WHERE status = "published"');
+// Рецепт дня: детерминированный выбор по дате — одинаковый для всех посетителей в течение суток.
+// crc32 от даты даёт «псевдослучайное» смещение, стабильное в пределах дня.
+$dayRecipe = null;
+if ($total > 0) {
+    $dayOffset = crc32(date('Y-m-d')) % $total;
+    $dayRecipe = q1('SELECT id,title,category,minutes,difficulty,rating_avg,rating_count,likes_count,description,kcal,servings
+                     FROM recipes WHERE status = "published" ORDER BY id LIMIT 1 OFFSET :o', [':o' => $dayOffset]);
+    if (!$dayRecipe) { // запасной вариант, если рецепты удаляли в течение дня
+        $dayRecipe = q1('SELECT id,title,category,minutes,difficulty,rating_avg,rating_count,likes_count,description,kcal,servings
+                         FROM recipes WHERE status = "published" ORDER BY id LIMIT 1');
+    }
+}
 
 page_top('Кулинарный каталог', 'Сорок рецептов с подбором по продуктам, онлайн-занятия с поварами и курсы по готовке.', 'home');
 ?>
