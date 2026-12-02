@@ -42,6 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $fChef = (int)($_GET['chef'] ?? 0);
+$fDay = (string)($_GET['day'] ?? '');
+if ($fDay !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fDay)) { $sql .= ' AND DATE(s.starts_at) = :d'; $p[':d'] = $fDay; }
 $sql = 'SELECT s.*, c.name AS chef_name,
         (SELECT COUNT(*) FROM lesson_requests r WHERE r.slot_id = s.id AND r.status <> "declined") AS taken
         FROM slots s JOIN chefs c ON c.id = s.chef_id WHERE s.status = "open" AND s.starts_at >= NOW()';
