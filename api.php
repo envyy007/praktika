@@ -112,6 +112,21 @@ try {
         ex('UPDATE recipes SET rating_avg = :a, rating_count = :c WHERE id = :id', [':a' => $avg, ':c' => (int)$agg['c'], ':id' => $rid]);
         out(['ok' => true, 'avg' => number_format($avg, 1, '.', ''), 'count' => (int)$agg['c'], 'yours' => $score]);
 
+
+    case 'pantry':
+        // Живой счётчик подходящих рецептов для страницы подбора (без перезагрузки)
+        $have = array_map('intval', (array)($_GET['have'] ?? []));
+        $counts = [0, 0, 0, 0]; // сколько рецептов с 0, 1, 2, 3 недостающими ингредиентами
+        foreach (pantry_matches($have) as $m) {
+            $n = count($m['miss']);
+            if ($n <= 3) $counts[$n]++;
+        }
+        out(['ok' => true, 'selected' => count($have),
+             'exact' => $counts[0],
+             'upto1' => $counts[0] + $counts[1],
+             'upto2' => $counts[0] + $counts[1] + $counts[2],
+             'upto3' => $counts[0] + $counts[1] + $counts[2] + $counts[3]]);
+
     case 'ingredients':
         $q = trim((string)($_GET['q'] ?? ''));
         $sql = 'SELECT id,name,kind FROM ingredients';
