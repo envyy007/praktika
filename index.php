@@ -28,13 +28,35 @@ page_top('Кулинарный каталог', 'Сорок рецептов с 
 <section class="page-head">
   <p class="eyebrow">Кулинарный каталог</p>
   <h1>Что приготовить<br>из того, что есть дома</h1>
-  <p class="lead">Отметьте продукты в холодильнике — каталог подберёт один рецепт, которому не хватает
-  не более двух ингредиентов. Или выберите блюдо вручную: <?= $total ?> рецептов в восьми категориях.</p>
+  <p class="lead">Отметьте продукты в холодильнике — каталог покажет, что можно приготовить прямо сейчас
+  и что нужно докупить. Или выберите блюдо вручную: <?= $total ?> рецептов в восьми категориях.</p>
   <div class="btn-row" style="margin-top:18px">
     <a class="btn btn-solid" href="<?= e(base_url('random.php')) ?>"><?= icon('dice', 16) ?> Подобрать блюдо</a>
     <a class="btn btn-quiet" href="<?= e(base_url('recipes.php')) ?>">Открыть каталог</a>
   </div>
 </section>
+
+<?php if ($dayRecipe): $dc = categories()[$dayRecipe['category']]; ?>
+<section class="panel day-recipe reveal">
+  <a class="day-glyph" href="<?= e(base_url('recipe.php?id=' . (int)$dayRecipe['id'])) ?>" style="--tint:<?= $dc['tint'] ?>;--ink:<?= $dc['ink'] ?>"><?= dish_icon($dayRecipe['category']) ?></a>
+  <div class="day-body">
+    <p class="eyebrow">Рецепт дня · <?= date('d.m.Y') ?></p>
+    <h2><a href="<?= e(base_url('recipe.php?id=' . (int)$dayRecipe['id'])) ?>"><?= e($dayRecipe['title']) ?></a></h2>
+    <p class="lead"><?= e($dayRecipe['description']) ?></p>
+    <div class="meta-row">
+      <span class="tag"><?= e($dc['n']) ?></span>
+      <span class="tag"><?= icon('clock', 13) ?> <?= (int)$dayRecipe['minutes'] ?> мин</span>
+      <span class="tag"><?= e($dayRecipe['difficulty']) ?></span>
+      <span class="tag"><?= (int)$dayRecipe['kcal'] ?> ккал / порция</span>
+      <span class="tag"><?= star_bar((float)$dayRecipe['rating_avg'], 13) ?> <?= number_format((float)$dayRecipe['rating_avg'], 1, '.', '') ?></span>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-solid" href="<?= e(base_url('recipe.php?id=' . (int)$dayRecipe['id'])) ?>">Открыть рецепт</a>
+      <a class="btn btn-quiet" href="<?= e(base_url('random.php')) ?>"><?= icon('dice', 15) ?> Подобрать по продуктам</a>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
 
 <section class="panel reveal">
   <div class="panel-head"><h2>Высокие оценки</h2><a class="btn btn-quiet btn-sm" href="<?= e(base_url('recipes.php?sort=rating')) ?>">Все рецепты</a>
