@@ -3,21 +3,6 @@
 
 require_once __DIR__ . '/auth.php';
 
-$ready = readiness();
-if (!$ready['ok']) {
-    http_response_code(503);
-    echo '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
-       . '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Установка</title>'
-       . '<style>body{font-family:system-ui,sans-serif;background:#FBF9F6;color:#17150F;display:grid;'
-       . 'place-items:center;min-height:100vh;margin:0;padding:24px}.b{max-width:520px;background:#fff;'
-       . 'border:1px solid #E7E2D8;border-radius:14px;padding:32px}h1{font-size:22px;margin:0 0 10px}'
-       . 'p{color:#4A463C;line-height:1.6;font-size:14px}a{display:inline-block;margin-top:14px;'
-       . 'background:#B4552B;color:#fff;padding:11px 22px;border-radius:10px;text-decoration:none;font-weight:600}'
-       . '</style></head><body><div class="b"><h1>Каталог ещё не установлен</h1><p>'
-       . htmlspecialchars($ready['reason']) . '</p><p>' . htmlspecialchars($ready['hint'])
-       . '</p><a href="' . htmlspecialchars(base_url('install.php')) . '">Открыть установщик</a></div></body></html>';
-    exit;
-}
 
 try {
     db();                                   // соединение с MySQL (PDO кешируется)
