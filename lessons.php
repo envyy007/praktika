@@ -102,7 +102,7 @@ page_top('Занятия с поварами', 'Онлайн-занятия с �
       <select id="f-chef" name="chef"><option value="">Все повара</option>
         <?php foreach ($chefs as $c): ?><option value="<?= (int)$c['id'] ?>"<?= $fChef === (int)$c['id'] ? ' selected' : '' ?>><?= e($c['name']) ?></option><?php endforeach; ?>
       </select></div>
-    <div class="field"><label for="f-day">Дата</label><input id="f-day" name="day" type="date"></div>
+        <div class="field"><label for="f-day">Дата</label><input id="f-day" name="day" type="date" value="<?= e($fDay) ?>"></div>
     <button class="btn btn-quiet" type="submit">Показать</button>
     <span class="muted small" id="schedule-status"></span>
   </form>
