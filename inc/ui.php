@@ -5,18 +5,14 @@ require_once __DIR__ . '/auth.php';
 
 
 try {
-    db();                                   // соединение с MySQL (PDO кешируется)
-    scalar('SELECT COUNT(*) FROM recipes'); // проверяем, что таблицы на месте
+    db();
+    scalar('SELECT COUNT(*) FROM recipes');
 } catch (Throwable $e) {
-    http_response_code(503);
-    header('Content-Type: text/html; charset=utf-8');
-    exit('<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
-       . '<title>База данных недоступна</title></head>'
-       . '<body style="font-family:system-ui,sans-serif;padding:40px;line-height:1.6">'
-       . '<h1>База данных недоступна</h1>'
-       . '<p>Проверьте, что MySQL запущен, а доступы в <code>inc/config.php</code> верные.</p>'
-       . '<p>Если база пустая — импортируйте в неё файл <code>sql/tarelka.sql</code> через phpMyAdmin.</p>'
-       . '</body></html>');
+    require_once __DIR__ . '/setup.php';
+    if (!tarelka_auto_setup()) {
+        http_response_code(503);
+        exit('Нет соединения с MySQL. Запустите MySQL в панели OpenServer/XAMPP.');
+    }
 }
 
 function e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
